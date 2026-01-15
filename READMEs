@@ -1,0 +1,6 @@
+download by clicking "download raw file". open the file, execute it with your browser and you are good to go
+* **INVOCATION:** Type the name of a spirit (e.g., `Bael`, `Paimon`, `Andras`).
+* **SAFETY RATING:** Check the Digital Grimoire (left panel). Spirits with low % safety will drain your sanity faster.
+* **TRIAL OF WILL:** The entity may halt the ritual to ask a riddle. Success restores sanity; failure results in a psychic breach.
+* **BANISHMENT:** Type `banish` to release a spirit. This marks them as **Mastered** in your grimoire.
+* **MEDITATION:** Type `meditate` when the circle is empty to recover stability.
