@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Goetia Summoning | The Digital Ritual</title>
+    <meta name="description" content="A terminal-based Goetia Summoning ritual. Master the 72 seals.">
+    <meta property="og:title" content="Goetia Summoning">
+    ...
+    <style>
+        body {
+            background-color: #050000; color: #8b0000; font-family: 'Courier New', monospace;
+            display: flex; flex-direction: row; align-items: center; justify-content: center;
+            height: 100vh; margin: 0; overflow: hidden;
+            background: radial-gradient(circle, #1a0000 0%, #050000 100%);
+        }
+
+        #jumpscare {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            width: 400px; height: 400px; z-index: 9999; display: none;
+            background: black url('https://cdn.pfps.gg/pfps/2877-sleep-paralysis-demon-1.png') center/contain no-repeat;
+            filter: contrast(300%) brightness(130%); box-shadow: 0 0 100px #000;
+        }
+
+        #grimoire {
+            width: 250px; height: 550px; background: rgba(10, 0, 0, 0.9); border: 1px solid #400;
+            margin-right: 20px; padding: 10px; overflow-y: auto; font-size: 0.75em;
+        }
+
+        .demon-entry { border-bottom: 1px solid #200; padding: 5px 0; display: flex; justify-content: space-between; }
+        .mastered { color: #00ff00 !important; text-shadow: 0 0 5px #00ff00; }
+        .lucifer-unlocked { color: #fff !important; text-shadow: 0 0 10px #fff; font-weight: bold; border: 1px solid #fff; padding: 10px; margin-bottom: 10px; text-align: center; animation: pulse 2s infinite; }
+        
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        #main-container { display: flex; flex-direction: column; align-items: center; }
+        #sanity-bar-container { width: 100%; max-width: 700px; height: 8px; background: #200; border: 1px solid #600; margin-bottom: 5px; }
+        #sanity-fill { width: 100%; height: 100%; background: #f00; transition: width 0.4s ease-in-out; box-shadow: 0 0 10px #f00; }
+
+        #terminal {
+            width: 700px; height: 480px; background: rgba(0, 0, 0, 0.98); border: 1px solid #400;
+            padding: 20px; overflow-y: auto; position: relative; transition: all 0.5s;
+        }
+
+        .terminal-danger { border-color: #f00 !important; box-shadow: 0 0 60px rgba(255, 0, 0, 0.6) !important; }
+        .lucifer-terminal { border-color: #fff !important; box-shadow: 0 0 50px rgba(255,255,255,0.4) !important; }
+
+        #pentagram-container {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 320px; height: 320px; pointer-events: none; opacity: 0.12;
+        }
+
+        #pentagram-svg { width: 100%; height: 100%; animation: rotate 15s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        #output { position: relative; z-index: 1; }
+        .demon-msg { color: #ff0000; font-weight: bold; margin-bottom: 12px; text-shadow: 0 0 5px #f00; }
+        .lucifer-msg { color: #fff; font-weight: bold; text-shadow: 0 0 10px #fff; margin-bottom: 12px; text-transform: uppercase; }
+        .sys-msg { color: #555; font-style: italic; margin-bottom: 8px; }
+        .user-msg { color: #d4af37; margin-bottom: 8px; }
+
+        .glitch { animation: g 0.08s infinite; }
+        @keyframes g { 0% { transform: translate(3px,0); } 50% { transform: translate(-3px,0); filter: invert(0.5); } 100% { transform: translate(0); } }
+
+        #input-area { width: 700px; display: flex; gap: 10px; }
+        input { flex-grow: 1; background: #080000; border: 1px solid #600; color: #f00; padding: 12px; outline: none; }
+        button { background: #300; color: #f00; border: 1px solid #600; padding: 10px 20px; cursor: pointer; }
+    </style>
+</head>
+<body id="body">
+    <div id="jumpscare"></div>
+    <div id="grimoire"><h3 style="text-align:center; color:#f00; margin-top:0;">PROGRESS</h3><div id="demon-list"></div></div>
+
+    <div id="main-container">
+        <div id="sanity-bar-container"><div id="sanity-fill"></div></div>
+        <div id="terminal">
+            <div id="pentagram-container">
+                <svg id="pentagram-svg" viewBox="0 0 100 100"><polygon points="50,5 63,40 98,40 70,62 81,95 50,75 19,95 30,62 2,40 37,40" fill="none" stroke="#f00" stroke-width="1.5"/><circle cx="50" cy="54" r="42" fill="none" stroke="#f00" stroke-width="0.5"/></svg>
+            </div>
+            <div id="output"><div class="sys-msg">ARS GOETIA v12.0: ENHANCED LINGUISTICS ENABLED.</div></div>
+        </div>
+        <div id="input-area">
+            <input type="text" id="userInput" placeholder="Ask or Command..." onkeypress="if(event.key==='Enter')processInput()">
+            <button onclick="processInput()">SEND</button>
+        </div>
+    </div>
+
+    <script>
+        const demonsData = [{n:"Bael", s:30}, {n:"Agares", s:60}, {n:"Vassago", s:70}, {n:"Gamigin", s:65}, {n:"Marbas", s:85}, {n:"Valefor", s:55}, {n:"Amon", s:50}, {n:"Barbatos", s:60}, {n:"Paimon", s:25}, {n:"Buer", s:90}, {n:"Gusion", s:70}, {n:"Sitri", s:65}, {n:"Beleth", s:15}, {n:"Leraje", s:70}, {n:"Eligos", s:60}, {n:"Zepar", s:75}, {n:"Botis", s:80}, {n:"Bathin", s:65}, {n:"Salleos", s:80}, {n:"Purson", s:30}, {n:"Marax", s:70}, {n:"Ipos", s:65}, {n:"Aim", s:55}, {n:"Naberius", s:75}, {n:"Glasya-Labolas", s:40}, {n:"Bune", s:70}, {n:"Ronove", s:75}, {n:"Berith", s:45}, {n:"Astaroth", s:20}, {n:"Forneus", s:80}, {n:"Foras", s:95}, {n:"Asmoday", s:10}, {n:"Gaap", s:60}, {n:"Furfur", s:50}, {n:"Marchosias", s:70}, {n:"Stolas", s:85}, {n:"Phenex", s:85}, {n:"Halphas", s:60}, {n:"Malphas", s:55}, {n:"Raum", s:45}, {n:"Focalor", s:40}, {n:"Vepar", s:65}, {n:"Sabnock", s:50}, {n:"Shax", s:40}, {n:"Vine", s:30}, {n:"Bifrons", s:70}, {n:"Uvall", s:60}, {n:"Haagenti", s:80}, {n:"Crocell", s:70}, {n:"Furcas", s:90}, {n:"Balam", s:20}, {n:"Alloces", s:55}, {n:"Camio", s:85}, {n:"Murmur", s:60}, {n:"Orobas", s:95}, {n:"Gremory", s:70}, {n:"Ose", s:75}, {n:"Amy", s:70}, {n:"Oriax", s:70}, {n:"Vapula", s:75}, {n:"Zagan", s:40}, {n:"Valac", s:80}, {n:"Andras", s:5}, {n:"Haures", s:40}, {n:"Andrealphus", s:60}, {n:"Cimejes", s:70}, {n:"Amdusias", s:55}, {n:"Belial", s:10}, {n:"Decarabia", s:75}, {n:"Seere", s:100}, {n:"Dantalion", s:65}, {n:"Andromalius", s:85}];
+        
+        const triggers = ["stupid", "dumb", "idiot", "weak", "command", "slave", "ugly"];
+        const polite = ["please", "lord", "mighty", "wise", "honor", "respect", "sir"];
+
+        // NEW: LINGUISTICS DATABASE
+        const knowledgeBase = [
+            { keys: ["who", "name", "are you"], resp: (n) => `'I am ${n}, a dweller of the outer dark. You should know the power you wake.'` },
+            { keys: ["why", "purpose"], resp: (n) => `'I am here because your hunger for the unknown was louder than your fear.'` },
+            { keys: ["money", "gold", "wealth", "rich"], resp: (n) => `'Mortal coins rot in the earth. I can give you gold, but you will never sleep again.'` },
+            { keys: ["future", "happen", "tomorrow", "die"], resp: (n) => `'I have seen the end. It is silent. Do not rush toward it.'` },
+            { keys: ["wisdom", "knowledge", "learn", "truth"], resp: (n) => `'Truth is a poison. Are you sure you wish to drink?'` },
+            { keys: ["god", "heaven", "angel"], resp: (n) => `'They do not hear you here. Only the shadows listen now.'` },
+            { keys: ["love", "heart", "wife", "husband"], resp: (n) => `'A fragile human whim. It burns bright and then leaves only ash.'` },
+            { keys: ["kill", "enemy", "blood", "hurt"], resp: (n) => `'Blood is a heavy currency. I can strike them, but the stain stays on you.'` },
+            { keys: ["scared", "afraid", "fear"], resp: (n) => `'Good. Fear is the only honest thing you have.'` },
+            { keys: ["where", "location", "home"], resp: (n) => `'I am in the space between your breaths. I am everywhere you aren't looking.'` }
+        ];
+
+        let currentDemon = null; let sanity = 100; let dead = false; let mastered = []; let luciferAwake = false; let inTrial = false; let activeRiddle = null;
+
+        function buildGrimoire() {
+            const list = document.getElementById('demon-list'); list.innerHTML = "";
+            if(mastered.length >= 72) list.innerHTML = `<div class="lucifer-unlocked">SUMMON LUCIFER</div>`;
+            demonsData.forEach(d => {
+                const isM = mastered.includes(d.n) ? "mastered" : "";
+                list.innerHTML += `<div class="demon-entry ${isM}"><span>${d.n}</span><span>${d.s}%</span></div>`;
+            });
+        }
+
+        function print(t, cl) { if(dead) return; const d = document.createElement('div'); d.className = cl; d.innerHTML = `> ${t}`; document.getElementById('output').appendChild(d); document.getElementById('terminal').scrollTop = document.getElementById('output').scrollHeight; }
+
+        function processInput() {
+            if(dead) return; const inp = document.getElementById('userInput'); const val = inp.value.trim().toLowerCase(); inp.value = ""; if(!val) return;
+            if(inTrial) { checkTrial(val); return; }
+            if(val === "banish") { banish(); return; }
+            if(val === "meditate") { meditate(); return; }
+            
+            print(val, 'user-msg');
+            if(val === "lucifer" && mastered.length >= 72) { summonLucifer(); return; }
+            
+            const found = demonsData.find(d => d.n.toLowerCase() === val);
+            if(!currentDemon && found) { 
+                currentDemon = found; fx(); 
+                print(`${currentDemon.n.toUpperCase()} MANIFESTS.`, 'sys-msg');
+                setTimeout(() => { print(`${currentDemon.n}: 'You have called? What is it you seek, mortal?'`, 'demon-msg'); }, 600);
+            }
+            else if(currentDemon) { handleDialogue(val); }
+            else { print("THE VOID IS SILENT.", "sys-msg"); }
+        }
+
+        function handleDialogue(input) {
+            if (luciferAwake) { updateSanity(-15); print("LUCIFER: 'YOUR QUESTIONS ARE MEANINGLESS AT THE END.'", "lucifer-msg"); return; }
+            if (Math.random() < 0.2) { startTrial(); return; }
+
+            let isAngry = triggers.some(w => input.includes(w));
+            let isPolite = polite.some(w => input.includes(w));
+            let response = "";
+
+            // Check Knowledge Base
+            let matchedTopic = knowledgeBase.find(item => item.keys.some(k => input.includes(k)));
+
+            setTimeout(() => {
+                if (isAngry) {
+                    updateSanity(-25); fx(); response = `'THY TONGUE IS FILLED WITH VENOM. I SHALL TEAR IT OUT!'`;
+                } else if (matchedTopic) {
+                    response = matchedTopic.resp(currentDemon.n);
+                } else if (isPolite) {
+                    sanity = Math.min(100, sanity + 5); updateSanity(0);
+                    response = `'Thy respect is a rare vintage. Continue.'`;
+                } else {
+                    response = `'Speak with more clarity. My time is older than your world.'`;
+                }
+                print(`${currentDemon.n}: ${response}`, "demon-msg");
+            }, 600);
+        }
+
+        function startTrial() {
+            inTrial = true;
+            const riddles = [{q:"I have no voice, but I scream. What am I?", a:"wind"}, {q:"The more of me there is, the less you see. What am I?", a:"darkness"}, {q:"I follow you but flee the dark. What am I?", a:"shadow"}];
+            activeRiddle = riddles[Math.floor(Math.random()*riddles.length)];
+            fx(); print(`${currentDemon.n.toUpperCase()} CHALLENGES THEE: '${activeRiddle.q}'`, "demon-msg");
+        }
+
+        function checkTrial(ans) {
+            inTrial = false;
+            if(ans.includes(activeRiddle.a)) { print("CORRECT. THE SPIRIT RECOILS.", "sys-msg"); sanity = Math.min(100, sanity+30); updateSanity(0); }
+            else { print("WRONG. YOUR MIND BREAKS.", "sys-msg"); updateSanity(-50); fx(); }
+        }
+
+        function summonLucifer() {
+            luciferAwake = true; currentDemon = {n: "Lucifer", s: 0};
+            document.getElementById('terminal').classList.add('lucifer-terminal');
+            document.getElementById('pentagram-svg').setAttribute("stroke", "#fff");
+            fx(); print("LUCIFER: 'I AM THE LIGHT-BRINGER. THE 72 ARE BUT MY SHADOWS.'", "lucifer-msg");
+        }
+
+        function banish() {
+            if(!currentDemon) return;
+            if(luciferAwake) { print("LUCIFER: 'I AM ETERNAL.'", "lucifer-msg"); updateSanity(-40); return; }
+            if(!mastered.includes(currentDemon.n)) mastered.push(currentDemon.n);
+            print(`${currentDemon.n} BANISHED.`, 'sys-msg'); currentDemon = null; buildGrimoire(); fx();
+        }
+
+        function meditate() {
+            if(currentDemon) { updateSanity(-15); print("THE SPIRIT BLOCKS YOUR MIND!", "sys-msg"); }
+            else { sanity = Math.min(100, sanity + 25); updateSanity(0); print("CENTERED.", "sys-msg"); }
+        }
+
+        function updateSanity(a) {
+            sanity += a; if(sanity < 0) sanity = 0;
+            document.getElementById('sanity-fill').style.width = sanity + "%";
+            document.getElementById('pentagram-svg').style.animationDuration = (sanity/15 + 0.1) + "s";
+            if(sanity < 50) document.title = "HELP ME";
+            if(sanity < 25) {
+                document.title = "RUN RUN RUN";
+                document.getElementById('terminal').classList.add('terminal-danger');
+            } else { document.getElementById('terminal').classList.remove('terminal-danger'); }
+            if(sanity <= 0) crash();
+        }
+
+        function fx() { document.getElementById('body').classList.add('glitch'); setTimeout(() => document.getElementById('body').classList.remove('glitch'), 100); }
+
+        function crash() {
+            dead = true; document.getElementById('jumpscare').style.display = 'block';
+            setTimeout(() => { document.body.innerHTML = "<div style='background:black;color:#fff;height:100vh;display:flex;align-items:center;justify-content:center;'><h1>VOID</h1></div>"; }, 1500);
+        }
+
+        buildGrimoire();
+    </script>
+</body>
+</html>
